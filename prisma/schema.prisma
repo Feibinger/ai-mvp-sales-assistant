@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  avatar    String?
+  role      String   @default("sales")
+  createdAt DateTime @default(now())
+}
+
+model Lead {
+  id             String          @id @default(cuid())
+  companyName    String
+  companyLogo    String?
+  eventType      String          // BIDDING, FINANCING, AI_RELEASE
+  eventSummary   String
+  sourceChannel  String
+  originalText   String?
+  originalLink   String?
+  capturedAt     DateTime        @default(now())
+  lastPatrolAt   DateTime?
+  createdAt      DateTime        @default(now())
+  scoringRecords ScoringRecord[]
+}
+
+model ScoringRecord {
+  id            String   @id @default(cuid())
+  leadId        String?
+  lead          Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  companyName   String?
+  revenueOption String   // A, B, C
+  revenueScore  Int
+  contactOption String   // A, B, C
+  contactScore  Int
+  historyOption String   // A, B, C
+  historyScore  Int
+  aiOption      String   // A, B, C
+  aiScore       Int
+  visitOption   String   // A, B, C
+  visitScore    Int
+  totalScore    Float
+  level         String   // S, A, B, C
+  salesAction   String
+  createdAt     DateTime @default(now())
+}
+
+model ChatSession {
+  id        String        @id @default(cuid())
+  type      String        // PRACTICE, KNOWLEDGE
+  title     String?
+  userId    String?
+  createdAt DateTime      @default(now())
+  messages  ChatMessage[]
+}
+
+model ChatMessage {
+  id         String      @id @default(cuid())
+  sessionId  String
+  session    ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role       String      // user, assistant, system
+  content    String
+  suggestion String?
+  createdAt  DateTime    @default(now())
+}
